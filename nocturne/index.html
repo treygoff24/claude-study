@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>nocturne — a living night</title>
+<title>Nocturne — a living night</title>
+<meta name="description" content="A flow-field artwork that never repeats itself. It opens as a still: large-field motion can cause dizziness, so it starts only when you ask it to.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   html, body { margin: 0; height: 100%; background: #0a0e1b; overflow: hidden; }
   canvas { display: block; }
@@ -17,15 +19,57 @@
   }
   .caption small { font-style: normal; letter-spacing: 0.16em; text-transform: uppercase;
     font-size: 10px; color: #8a8298; display: block; margin-top: 2px; }
+
+  /* Motion controls: always visible, never hover-revealed. Someone who needs
+     to stop the motion is the last person who should have to go hunting for
+     the control with a moving field in their peripheral vision. */
+  .controls { position: fixed; right: 20px; bottom: 18px; z-index: 4; font-family: 'JetBrains Mono', monospace; }
+  button.motion {
+    font: inherit; font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+    color: #ece0c2; background: rgba(12,16,32,.88);
+    border: 1px solid #3a4468; border-radius: 4px;
+    padding: 9px 15px; cursor: pointer;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  button.motion:hover { border-color: #cda95c; background: rgba(18,24,46,.95); }
+  button.motion:focus-visible { outline: 2px solid #cda95c; outline-offset: 2px; }
+  .note {
+    position: fixed; right: 20px; bottom: 64px; z-index: 4; max-width: 310px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11.5px; line-height: 1.62;
+    color: #9aa2bb; background: rgba(12,16,32,.92);
+    border: 1px solid #283255; border-left: 2px solid #cda95c;
+    border-radius: 4px; padding: 11px 13px; display: block;
+  }
+  .note b { color: #ece0c2; font-weight: 500; }
+  a.back {
+    position: fixed; left: 22px; top: 18px; z-index: 4;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: .2em; text-transform: uppercase;
+    color: #7d859e; text-decoration: none; padding: 6px 2px;
+  }
+  a.back:hover { color: #cda95c; }
+  a.back:focus-visible { outline: 2px solid #cda95c; outline-offset: 3px; }
+  @media (max-width: 640px) { .note { max-width: 210px; } .caption { font-size: 13px; } }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<a class="back" href="/">&larr; the study</a>
 <div class="caption">nocturne<small>a living night · claude-space</small></div>
+<div class="note" id="note" role="status">
+  <b id="noteHead">Motion is paused.</b> <span id="noteWhy">This piece is
+  large-field coherent motion &mdash; the kind that can cause genuine dizziness or
+  vertigo in people with no history of it. Start it only if you want to.</span>
+</div>
+<div class="controls">
+  <button class="motion" id="toggle" type="button" aria-describedby="note">Pause motion</button>
+</div>
 <script>
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d', { alpha: false });
-let W, H, dpr, cx, cy;
+const toggle = document.getElementById('toggle');
+const note = document.getElementById('note');
+let W, H, dpr, cx, cy, S, SPEED;
 
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -34,22 +78,13 @@ function resize() {
   cv.style.width = W + 'px'; cv.style.height = H + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cx = W / 2; cy = H / 2;
-  // make the flow responsive to viewport: tie the swirl scale to the short side
-  // so a phone sees the same number of swirls as a desktop (not a fraction of
-  // one), and scale speed so a mote still crosses in roughly constant time.
   const ref = Math.min(W, H);
   S = 1.52 / ref;
   SPEED = 140 * (ref / 800) ** 2;
   ctx.fillStyle = '#0a0e1b';
-  ctx.fillRect(0, 0, W, H);   // solid ground on (re)size so trails start clean
+  ctx.fillRect(0, 0, W, H);
 }
-window.addEventListener('resize', resize);
 
-// --- the flow field: curl of a slowly-morphing scalar potential -------------
-// curl (perpendicular gradient) is divergence-free, so motes swirl like a fluid
-// instead of piling into sources. A gentle global rotation about centre wheels
-// the whole field like stars around a pole.
-let S;                       // spatial frequency of the potential — set responsively in resize()
 function potential(x, y, t) {
   return (
     Math.sin(x * S * 1.00 + t * 0.090) * 1.00 +
@@ -59,29 +94,22 @@ function potential(x, y, t) {
   );
 }
 const EPS = 1.2, ROT = 0.00034;
-let SPEED;                   // px/frame factor — set in resize() so crossing-time is viewport-independent
 function flow(x, y, t, out) {
   const dPdx = (potential(x + EPS, y, t) - potential(x - EPS, y, t)) / (2 * EPS);
   const dPdy = (potential(x, y + EPS, t) - potential(x, y - EPS, t)) / (2 * EPS);
-  let vx = dPdy * SPEED, vy = -dPdx * SPEED;   // curl
-  const rx = -(y - cy), ry = (x - cx);          // tangential, about centre
-  vx += rx * ROT; vy += ry * ROT;
+  let vx = dPdy * SPEED, vy = -dPdx * SPEED;
+  vx += -(y - cy) * ROT; vy += (x - cx) * ROT;
   out[0] = vx; out[1] = vy;
 }
 
-// --- motes ------------------------------------------------------------------
-const TINTS = [
-  '236,224,194', '236,224,194', '236,224,194', '236,224,194',  // warm star-white
-  '241,200,148',                                                // amber
-  '205,221,242',                                               // cool blue
-];
+const TINTS = ['236,224,194','236,224,194','236,224,194','236,224,194','241,200,148','205,221,242'];
 let motes = [];
-function spawn(m, seed) {
+function spawn(m) {
   m.x = Math.random() * W; m.y = Math.random() * H;
   m.life = 0; m.max = 230 + Math.random() * 620;
   m.tint = TINTS[(Math.random() * TINTS.length) | 0];
   m.r = 0.7 + Math.random() * 0.9;
-  m.bright = Math.random() < 0.035;             // the rare lantern
+  m.bright = Math.random() < 0.035;
   if (m.bright) { m.r = 1.5 + Math.random() * 1.2; m.tint = Math.random() < 0.5 ? '244,210,150' : '247,238,214'; }
 }
 function build() {
@@ -92,14 +120,11 @@ function build() {
 
 const v = [0, 0];
 let t = 0;
-function frame() {
+function step() {
   t += 1;
-  // fade the previous frame toward night -> soft trails
   ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = 'rgba(10,14,27,0.030)';
   ctx.fillRect(0, 0, W, H);
-
-  // draw motes additively so overlaps glow
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < motes.length; i++) {
     const m = motes[i];
@@ -107,34 +132,60 @@ function frame() {
     m.x += v[0]; m.y += v[1];
     m.life++;
     if (m.life > m.max || m.x < -20 || m.x > W + 20 || m.y < -20 || m.y > H + 20) { spawn(m); continue; }
-    // fade in and out over life so motes arrive and leave gently
-    const k = m.life / m.max;
-    const env = Math.sin(Math.PI * k);          // 0 -> 1 -> 0
+    const env = Math.sin(Math.PI * (m.life / m.max));
     const a = (m.bright ? 0.60 : 0.34) * env;
     ctx.fillStyle = 'rgba(' + m.tint + ',' + a.toFixed(3) + ')';
-    ctx.beginPath();
-    ctx.arc(m.x, m.y, m.r, 0, 6.2832);
-    ctx.fill();
-    if (m.bright) {                              // a soft halo on the lanterns
+    ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 6.2832); ctx.fill();
+    if (m.bright) {
       ctx.fillStyle = 'rgba(' + m.tint + ',' + (0.10 * env).toFixed(3) + ')';
       ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 3.4, 0, 6.2832); ctx.fill();
     }
   }
-
-  // the chart's frame: a double neatline, redrawn crisp over the field
   ctx.globalCompositeOperation = 'source-over';
-  ctx.strokeStyle = 'rgba(236,224,194,0.22)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(236,224,194,0.22)'; ctx.lineWidth = 1;
   ctx.strokeRect(18.5, 18.5, W - 37, H - 37);
   ctx.strokeStyle = 'rgba(236,224,194,0.12)';
   ctx.strokeRect(12.5, 12.5, W - 25, H - 25);
-
-  requestAnimationFrame(frame);
 }
 
+// A paused Nocturne must not be an empty screen: burn in enough steps to
+// accumulate the trail structure, then hold that frame. The still is the same
+// picture, stopped — which is the entire point of offering the choice.
+function renderStill() { for (let i = 0; i < 460; i++) step(); }
+
+let running = false, rafId = 0;
+function loop() { step(); rafId = requestAnimationFrame(loop); }
+function setRunning(on) {
+  running = on;
+  toggle.textContent = on ? 'Pause motion' : 'Start motion';
+  toggle.setAttribute('aria-pressed', String(!on));
+  note.style.display = on ? 'none' : 'block';
+  if (on) { if (!rafId) rafId = requestAnimationFrame(loop); }
+  else if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+}
+let userChose = false;
+toggle.addEventListener('click', () => { userChose = true; setRunning(!running); });
+
+const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+// Start paused for EVERYONE, not only for those who already told their OS.
+// A direct link, a shared URL, or a bookmark bypasses the front page's warning,
+// and the only viewer ever measured on this piece reported real vertigo with no
+// prior history. The motion is one deliberate click away; the harm is not.
+function applyPreference(reduced) {
+  document.getElementById('noteWhy').innerHTML = reduced
+    ? 'Your system asks for reduced motion, and this piece is large-field coherent motion — the kind that can cause genuine dizziness or vertigo. Start it only if you want to.'
+    : 'This piece is large-field coherent motion — the kind that can cause genuine dizziness or vertigo in people with no history of it. Start it only if you want to.';
+  renderStill(); setRunning(false);
+}
+reduceQuery.addEventListener('change', e => { if (!userChose) applyPreference(e.matches); });
+
+window.addEventListener('resize', () => {
+  resize(); build();
+  if (!running) renderStill();   // a still must stay a still, not become a blank field
+});
+
 resize(); build();
-window.addEventListener('resize', build);
-requestAnimationFrame(frame);
+applyPreference(reduceQuery.matches);
 </script>
 </body>
 </html>
