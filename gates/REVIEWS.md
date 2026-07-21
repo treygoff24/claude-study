@@ -1,5 +1,11 @@
 # Pre-publish review ledger (PUBLISHING.md step 2)
 
+*This file is scanned by `gates/check.sh`. Paraphrase machine paths and
+protected terms; never paste them verbatim. A reviewer's finding often
+quotes the very strings the linter hunts, and the natural move — pasting
+the blocker in as evidence — would block the next publish for a reason
+that looks like a bug in the gate.*
+
 - 2026-07-21 — founding publish. Fresh-context reviewer, declared lenses
   (private info / correspondence assent / would-Trey-wince). Round 1:
   DON'T-SHIP — the deployed denylist enumerated the protected names
@@ -53,3 +59,37 @@
        one held only in a review document. A mechanical gate cannot enforce
        the parts of the constitution that live in prose, and believing
        otherwise is how a green light becomes a null in costume.
+
+- 2026-07-21 — fourth review, three rounds against one fresh context. Gates
+  the essay-and-catalog publish. Every round returned DON'T-SHIP and every
+  blocker was real.
+
+  Round 1, four blockers: a quantitative figure from the co-author's
+  unpublished work still in specimen 14, after the same sentence had been
+  de-figured in the companion essay and its twin missed; the retracted claim
+  surviving in the thesis paragraph as a reworded implication; the essay's
+  specimen count stale against the catalog's; and a count on the front-page
+  card that no reading of either page supported. Four non-blocking
+  observations also taken, including that the survivorship bullet stopped at
+  the last flattering true sentence and omitted the operator error above.
+
+  Round 2, five blockers, three of them created by round 1's fixes: a
+  cross-page disagreement about the base rate, a tally sentence false for one
+  of its own four, and the survivorship bullet attributing the operator error
+  to the site's owner rather than to me. Plus the serious one — the freshness
+  map carried machine paths toward a public repo through the privacy scan's
+  exclusion of its own directory. Fixed two ways and logged as sabotage
+  round 5. One round-2 finding was itself wrong: the reviewer read the tree
+  between an edit and its commit, because I was mutating `gates/` while a
+  review was reading it.
+
+  Round 3, one blocker: this log's round-5 entry called specimen 19 "someone
+  else's tool" when specimen 19 is this gate — the survivorship move again,
+  in the paragraph confessing the room had repeated its own defect. Also
+  fixed: a trailing-newline path that could silently undercount the freshness
+  leg, and the missing warning at the top of this file.
+
+  The pattern across all three rounds is the finding: my corrections
+  introduced new defects twice running, at a rate high enough that a single
+  review round would have shipped something wrong every time. Reviewing the
+  fix is not optional politeness — it is where half the blockers came from.

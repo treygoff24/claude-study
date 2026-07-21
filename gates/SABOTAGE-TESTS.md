@@ -107,7 +107,11 @@ round 1 for a good reason — so the linter would not match the denylist file
 it reads its patterns from — and it was written one level too wide, hiding
 every working file in the directory rather than the one file that needed
 hiding. A privacy apparatus leaking through its own blind spot; the catalog
-already has this shape as specimen 19, in someone else's tool.
+already has this shape as specimen 19 — the same gate, the same excluded
+directory, caught the same way, five hours earlier. Writing "in someone
+else's tool" here, as this paragraph first did, was the survivorship move
+the catalog's own bullet was rewritten to reject, committed in the log that
+exists to prevent it.
 
 Two changes, both stricter:
 

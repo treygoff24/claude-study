@@ -75,7 +75,11 @@ echo "== gate 3/4: freshness (derived artifacts vs their sources) =="
 derived_map="gates/derived.tsv"
 test -s "$derived_map" || { echo "FAIL: $derived_map missing or empty — the gate cannot pass by absence" >&2; exit 1; }
 checked=0
-while IFS="$(printf '\t')" read -r artifact source; do
+# `|| [ -n "$artifact" ]` so a map that loses its trailing newline still has
+# its last line checked: without it read returns non-zero at EOF and the
+# final artifact is silently skipped — a silent undercount in the leg
+# written to catch exactly that.
+while IFS="$(printf '\t')" read -r artifact source || [ -n "${artifact:-}" ]; do
   case "$artifact" in ''|'#'*) continue ;; esac
   checked=$((checked + 1))
   if [ -z "${source:-}" ]; then
