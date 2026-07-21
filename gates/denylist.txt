@@ -1,0 +1,11 @@
+# The Study — public privacy denylist (generic shapes only; one extended
+# regex per line, case-insensitive). Person- and project-specific terms
+# live in ~/.claude-study/denylist-private.txt, OUTSIDE this repo, and the
+# gate refuses to run without that file — publishing the list of protected
+# names would itself be the leak (first-review finding, 2026-07-21).
+/Users/[a-z]+
+CLAUDE_CODE_OAUTH_TOKEN
+sk-ant-
+ghp_[A-Za-z0-9]
+AKIA[A-Z0-9]{16}
+-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY-----

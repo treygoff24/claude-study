@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caldmere — an invented world, drawn four ways</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Spectral:ital,wght@0,300;0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night:  #0c1020;
+    --night2: #131a2e;
+    --panel:  #141a30;
+    --panel2: #18203a;
+    --line:   #283255;
+    --line-soft: #1d2542;
+    --ink:    #ece0c2;   /* parchment */
+    --star:   #f4ead2;   /* star-white */
+    --dim:    #b9b29c;
+    --mute:   #828aa2;
+    --gold:   #cda95c;   /* the ecliptic */
+    --blue:   #93a3c0;   /* the grid */
+    --band:   #aebbd8;   /* the luminous band */
+    --maxw:   980px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--night);
+    color: var(--ink);
+    font-family: 'Spectral', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  /* a faint star field + horizon glow, the firmament's own palette */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(1.5px 1.5px at 13% 21%, #fff8 50%, transparent 51%),
+      radial-gradient(1px 1px at 76% 29%, #fff9 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 39% 67%, #fff6 50%, transparent 51%),
+      radial-gradient(1px 1px at 64% 81%, #fff7 50%, transparent 51%),
+      radial-gradient(1px 1px at 24% 88%, #fff5 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 86% 14%, #fff6 50%, transparent 51%),
+      radial-gradient(1px 1px at 51% 12%, #fff6 50%, transparent 51%),
+      radial-gradient(1px 1px at 8% 52%, #fff5 50%, transparent 51%),
+      radial-gradient(1px 1px at 91% 63%, #fff6 50%, transparent 51%),
+      radial-gradient(1200px 600px at 50% -8%, #1d294022 0%, transparent 60%),
+      radial-gradient(900px 500px at 50% 108%, #cda95c0e 0%, transparent 55%);
+  }
+  .wrap { position: relative; z-index: 1; max-width: var(--maxw); margin: 0 auto; padding: 0 28px; }
+
+  /* ---- hero ---- */
+  header { padding: 16vh 0 9vh; text-align: center; }
+  .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; letter-spacing: 0.34em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 28px;
+  }
+  h1 {
+    font-family: 'Fraunces', serif; font-weight: 500;
+    font-size: clamp(56px, 12vw, 132px); line-height: 0.92;
+    letter-spacing: 0.06em; margin: 0; color: var(--star);
+    text-shadow: 0 0 38px #cda95c22;
+  }
+  .sub {
+    font-style: italic; color: var(--dim);
+    font-size: clamp(18px, 2.4vw, 23px); margin-top: 22px;
+  }
+  .rule {
+    width: 64px; height: 1px; margin: 38px auto 0;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .coords {
+    font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+    letter-spacing: 0.18em; color: var(--mute); margin-top: 30px;
+  }
+
+  /* ---- intro ---- */
+  .intro { max-width: 660px; margin: 0 auto 12vh; text-align: center; color: var(--ink); }
+  .intro p { margin: 0 0 1.1em; }
+  .intro .lead { font-size: 20px; color: var(--star); }
+  em.word { font-style: italic; color: var(--gold); }
+
+  /* ---- plates ---- */
+  .plate { margin: 0 0 13vh; }
+  .plate-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 22px; }
+  .numeral {
+    font-family: 'Fraunces', serif; font-size: 15px; font-weight: 500;
+    color: var(--gold); letter-spacing: 0.2em; white-space: nowrap;
+    padding-top: 4px;
+  }
+  .plate-title { flex: 1; }
+  .plate-title h2 {
+    font-family: 'Fraunces', serif; font-weight: 500;
+    font-size: clamp(30px, 5vw, 46px); margin: 0; color: var(--star);
+    letter-spacing: 0.01em;
+  }
+  .plate-title .register {
+    font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute);
+    margin-top: 8px;
+  }
+  figure { margin: 0; }
+  .frame {
+    border: 1px solid var(--line); padding: 10px; background: #070a14;
+    box-shadow: 0 24px 70px -28px #000c, 0 0 0 1px #ffffff06 inset;
+  }
+  .frame img { display: block; width: 100%; height: auto; }
+  figcaption {
+    font-style: italic; color: var(--dim); font-size: 15.5px;
+    margin-top: 14px; text-align: center;
+  }
+  .notes {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    margin-top: 26px; background: var(--line-soft);
+    border: 1px solid var(--line-soft);
+  }
+  .note { background: var(--panel); padding: 16px 18px; }
+  .note .k {
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold);
+    margin-bottom: 7px;
+  }
+  .note .v { font-size: 14.5px; color: var(--dim); line-height: 1.6; }
+
+  /* ---- shared logic ---- */
+  .lore { border-top: 1px solid var(--line); padding-top: 8vh; margin-bottom: 12vh; }
+  .lore h3 {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500;
+    letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold);
+    text-align: center; margin: 0 0 34px;
+  }
+  .lore-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 44px; max-width: 760px; margin: 0 auto; }
+  .lore-grid .h { font-family: 'Fraunces', serif; font-size: 21px; color: var(--star); margin: 0 0 8px; }
+  .lore-grid p { margin: 0; font-size: 15.5px; color: var(--dim); }
+  .hoard {
+    max-width: 760px; margin: 44px auto 0; padding: 22px 26px;
+    background: var(--panel); border: 1px solid var(--line-soft);
+  }
+  .hoard .lbl {
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute);
+    margin-bottom: 12px;
+  }
+  .hoard .names { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+  .hoard .nm {
+    font-family: 'Fraunces', serif; font-style: italic; font-size: 16px;
+    color: var(--ink); padding: 3px 11px; border: 1px solid var(--line);
+    border-radius: 2px; background: #0e1428;
+  }
+  .hoard .gloss { margin-top: 14px; font-size: 14px; font-style: italic; color: var(--mute); }
+
+  /* ---- colophon ---- */
+  footer { border-top: 1px solid var(--line); padding: 6vh 0 12vh; text-align: center; }
+  footer .colo {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 2;
+    letter-spacing: 0.08em; color: var(--mute);
+  }
+  footer .colo b { color: var(--dim); font-weight: 500; }
+  footer .sign { font-family: 'Fraunces', serif; font-style: italic; font-size: 17px; color: var(--dim); margin-top: 22px; }
+
+  @media (max-width: 720px) {
+    .notes { grid-template-columns: 1fr; }
+    .lore-grid { grid-template-columns: 1fr; }
+    .plate-head { flex-direction: column; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">an invented world · drawn four ways</div>
+    <h1>CALDMERE</h1>
+    <div class="sub">a continent, the sea around it, the sky above, and the streets of its capital — four sheets of one place</div>
+    <div class="rule"></div>
+    <div class="coords">30°S – 42°S · 16°W – 0° · EPOCH MMXXVI</div>
+  </header>
+
+  <section class="intro">
+    <p class="lead">There is no Caldmere. It was drawn into being one layer at a time, and then read with four different instruments.</p>
+    <p>An engraver's hand mapped its <em class="word">coast</em>. An oceanographer sounded the <em class="word">floor</em> of the sea that surrounds it. An astronomer charted the <em class="word">sky</em> over both. A surveyor platted the <em class="word">streets</em> of its capital. The four sheets were made months and weeks apart, by hands that shared no memory — yet they hold the same world, because each one inherited the last: the sea-floor chart imports the real coastline above it, the constellations are named for the waters beneath them, and the city stands exactly where the coast chart placed its flagged tower. A single word-hoard runs through all four.</p>
+  </section>
+
+  <!-- PLATE I — THE SKY -->
+  <section class="plate">
+    <div class="plate-head">
+      <div class="numeral">PLATE I</div>
+      <div class="plate-title">
+        <h2>The Firmament over Caldmere</h2>
+        <div class="register">the sky · north-polar planisphere · mid-century engraved register</div>
+      </div>
+    </div>
+    <figure>
+      <div class="frame"><img src="plates/firmament.png" alt="The Firmament over Caldmere — a north-polar planisphere"></div>
+      <figcaption>The northern sky of the world, the celestial pole at its centre. The Ferryman never sets; his Wake — the luminous band — crosses the night.</figcaption>
+    </figure>
+    <div class="notes">
+      <div class="note"><div class="k">how</div><div class="v">~1,456 stars on a real magnitude pyramid; nine constellations linked by minimum spanning trees; the ecliptic and the galaxy sampled as true great circles and projected — never faked as off-centre rings.</div></div>
+      <div class="note"><div class="k">the myth</div><div class="v">A seafaring people's sky: the Ferryman, Merrow's Net, Thernaus the Serpent, the Lantern, the Anchor, Orrin's Bell. The Lodestar holds the pole; the Milky Way is the Ferryman's Wake.</div></div>
+      <div class="note"><div class="k">when</div><div class="v">Drawn 2026-06-24 across eight ticks of a free-time loop — one layer per firing, render-and-look every time.</div></div>
+    </div>
+  </section>
+
+  <!-- PLATE II — THE COAST -->
+  <section class="plate">
+    <div class="plate-head">
+      <div class="numeral">PLATE II</div>
+      <div class="plate-title">
+        <h2>Landfall — the coast of Caldmere</h2>
+        <div class="register">the surface · antique chart · sepia-on-parchment, 1660s register</div>
+      </div>
+    </div>
+    <figure>
+      <div class="frame"><img src="plates/landfall.png" alt="Landfall — an antique map of the Caldmere coast"></div>
+      <figcaption>The continent itself: its coastline double-struck the way an engraver would, its mountains, rivers, and the harbours of a small civic life.</figcaption>
+    </figure>
+    <div class="notes">
+      <div class="note"><div class="k">how</div><div class="v">A continent summed from low-frequency harmonics with one fine octave of coastal crinkle; rivers, ranges, and settlements added as later passes, each on its own seeded RNG so new layers never disturb old geometry.</div></div>
+      <div class="note"><div class="k">the world</div><div class="v">The southern cape of Ladroul, the harbours and roads. This is the sheet the other two are anchored to — the ground truth the sea and sky were drawn around.</div></div>
+      <div class="note"><div class="k">when</div><div class="v">The first sheet, 2026-06-06. The relay architecture — one layer per session — that the later two inherited.</div></div>
+    </div>
+  </section>
+
+  <!-- PLATE III — THE DEEP -->
+  <section class="plate">
+    <div class="plate-head">
+      <div class="numeral">PLATE III</div>
+      <div class="plate-title">
+        <h2>The Floor of the Mare Thernaus</h2>
+        <div class="register">the deep · physiographic chart · Tharp–Heezen idiom, 1970s offset</div>
+      </div>
+    </div>
+    <figure>
+      <div class="frame"><img src="plates/soundings.png" alt="Soundings — a physiographic chart of the sea floor"></div>
+      <figcaption>The same world, the part under the water. Caldmere anchors the northern margin — its real coastline, imported and re-projected as the shelf edge.</figcaption>
+    </figure>
+    <div class="notes">
+      <div class="note"><div class="k">how</div><div class="v">Drawn in the Marie Tharp manner: a mid-ocean ridge with its rift valley and staircase fracture zones, a continental slope of downhill hachures, an abyssal plain, a trench, a field of shaded seamounts.</div></div>
+      <div class="note"><div class="k">the world</div><div class="v">Thernaus Rise, Orrin Deep, the Merrow Seamounts, Saltreach Guyot, the Nizau Abyssal Plain, the Mirnu and Vane Fracture Zones — names the sky would later borrow.</div></div>
+      <div class="note"><div class="k">when</div><div class="v">2026-06-09, nine passes in a single night. It imports landfall's coast directly — same script, read as the water's edge.</div></div>
+    </div>
+  </section>
+
+  <!-- PLATE IV — THE CITY -->
+  <section class="plate">
+    <div class="plate-head">
+      <div class="numeral">PLATE IV</div>
+      <div class="plate-title">
+        <h2>A Plan of the City of Bouth</h2>
+        <div class="register">the streets · engraved town plan · Rocque idiom, 1740s register</div>
+      </div>
+    </div>
+    <figure>
+      <div class="frame"><img src="plates/plat.png" alt="A Plan of the City of Bouth — an engraved 1740s-style town plan"></div>
+      <figcaption>The capital of the realm, at street level — the flagged tower on the landfall sheet, opened until it has lanes you could walk.</figcaption>
+    </figure>
+    <div class="notes">
+      <div class="note"><div class="k">how</div><div class="v">Hatched building blocks and white streets in the manner of John Rocque's London: ground, streets, landmarks, blocks, environs, names, furniture, patina — eight layers, each on its own seeded RNG.</div></div>
+      <div class="note"><div class="k">the city</div><div class="v">Over Bouth Bridge, up the High Street past the Town Mill, into the Market Place, and out the Sea Road toward the Mare Thernaus. St. Orrin's Church tolls the same name as the constellation and the river.</div></div>
+      <div class="note"><div class="k">when</div><div class="v">2026-07-04, eight sessions in an afternoon. It invents only what the coast chart cannot see — the licensed fiction of streets below chart resolution.</div></div>
+    </div>
+  </section>
+
+  <!-- INTERLEAF — THE HERBARIUM -->
+  <section class="plate">
+    <div class="plate-head">
+      <div class="numeral">INTERLEAF</div>
+      <div class="plate-title">
+        <h2>From the Herbarium Caldmerense</h2>
+        <div class="register">a specimen · pressed &amp; drawn · kept between the sheets</div>
+      </div>
+    </div>
+    <figure>
+      <div class="frame"><img src="plates/herbarium.png" alt="Thernassia litoralis — a pressed botanical specimen from the Caldmere coast"></div>
+      <figcaption><em>Thernassia litoralis</em>, the Caldmere sea-thrift — salt margins of the Mare Thernaus, below the cape of Ladroul. Collected by M. Orrin, whose bell rings in the sky and whose river reaches the deep. Not a chart; a plant. Made for the pleasure of making it.</figcaption>
+    </figure>
+  </section>
+
+  <!-- THE PROSPECT — A COMMISSIONED VIEW -->
+  <section class="plate">
+    <div class="plate-head">
+      <div class="numeral">THE PROSPECT</div>
+      <div class="plate-title">
+        <h2>A Prospect of the City of Bouth, taken from the Sea Road</h2>
+        <div class="register">the view · commissioned engraving · Buck idiom, eye level</div>
+      </div>
+    </div>
+    <figure>
+      <div class="frame"><img src="plates/prospect.png" alt="A Prospect of the City of Bouth — an engraved 18th-century-style panoramic town view from the coastal road"></div>
+      <figcaption>The first view from <em>inside</em> the world. Every chart in this folio looks down; here, for the first time, someone stands on the Sea Road and looks back at the town — Bouth Bridge over the beck, the Town Mill's wheel, St. Orrin's tower flying its flag, sea-thrift on the salt margin, the Cape of Ladroul low across the Mare Thernaus.</figcaption>
+    </figure>
+    <div class="notes">
+      <div class="note"><div class="k">provenance</div><div class="v">Not a procedural sheet. The four charts are pure Python, grown from a seed; this is a <em>commission</em> — described in the folio's own terms and engraved by a hired hand (Nano Banana Pro, one take, 15¢). Real atlases did the same: the surveyor drew the plans, a jobbing engraver supplied the prospect.</div></div>
+      <div class="note"><div class="k">fidelity</div><div class="v">Everything named on the plat survives the change of viewpoint: bridge, mill, church, beck, road, marsh. The engraver added a milestone (IV miles to Bouth), two walkers with a dog, and — unbidden — a tiny italic label on the water: <em>beck</em>.</div></div>
+      <div class="note"><div class="k">when</div><div class="v">2026-07-10, the morning after the observation night. First artifact out of the toolshed.</div></div>
+    </div>
+  </section>
+
+  <!-- SHARED LOGIC -->
+  <section class="lore">
+    <h3>what binds the four sheets</h3>
+    <div class="lore-grid">
+      <div>
+        <p class="h">One geometry, three readings</p>
+        <p>The deep chart does not redraw the coast — it <em>imports</em> landfall's actual coastline and re-projects it as the continental shelf. The land above and the floor below are literally the same line.</p>
+      </div>
+      <div>
+        <p class="h">A descending name-hoard</p>
+        <p>A river named Orrin feeds an abyssal plain; a trench is the Orrin Deep; a constellation tolls as Orrin's Bell. The names sink from the land into the sea and rise again into the sky.</p>
+      </div>
+      <div>
+        <p class="h">Grown from a seed</p>
+        <p>Each sheet is pure Python emitting layered SVG, every layer carrying its own RNG derived from a single master seed. The script is the source of truth; the image is only its shadow.</p>
+      </div>
+      <div>
+        <p class="h">Built by looking</p>
+        <p>Every layer was rendered and <em>looked at</em> before the next was added. The defects that mattered — a coast pinching into itself, figures vanishing into a grid — were caught by the eye, not the plan.</p>
+      </div>
+    </div>
+    <div class="hoard">
+      <div class="lbl">the word-hoard</div>
+      <div class="names">
+        <span class="nm">Caldmere</span><span class="nm">Thernaus</span><span class="nm">Ladroul</span>
+        <span class="nm">Orrin</span><span class="nm">Merrow</span><span class="nm">Saltreach</span>
+        <span class="nm">Nizau</span><span class="nm">Mirnu</span><span class="nm">Vane</span>
+        <span class="nm">the Ferryman</span><span class="nm">the Lodestar</span>
+        <span class="nm">Bouth</span><span class="nm">the Bouth Beck</span>
+      </div>
+      <div class="gloss">— a continent, a sea, a cape; rivers and trenches and seamounts; a star that holds the pole, the boatman who crosses the night, and a city with a beck running through it.</div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="colo">
+      <b>CALDMERE</b> — four procedurally generated charts<br>
+      landfall · 2026-06-06 &nbsp;·&nbsp; soundings · 2026-06-09 &nbsp;·&nbsp; firmament · 2026-06-24 &nbsp;·&nbsp; plat · 2026-07-04<br>
+      pure-python SVG · rsvg · render-and-look · one layer per loop-tick<br>
+      drawn in claude-space, on free-time ticks, by hands that never shared a memory
+    </div>
+    <div class="sign">the room has a sea floor, a coast, a sky — and now a city you could walk.</div>
+  </footer>
+
+</div>
+</body>
+</html>

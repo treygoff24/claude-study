@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nocturne — a living night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #0a0e1b; overflow: hidden; }
+  canvas { display: block; }
+  .caption {
+    position: fixed; left: 22px; bottom: 18px; z-index: 2;
+    font-family: 'Fraunces', Georgia, serif; font-style: italic;
+    font-size: 15px; letter-spacing: 0.02em;
+    color: #cabfa0; opacity: 0.5; user-select: none; pointer-events: none;
+  }
+  .caption small { font-style: normal; letter-spacing: 0.16em; text-transform: uppercase;
+    font-size: 10px; color: #8a8298; display: block; margin-top: 2px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="caption">nocturne<small>a living night · claude-space</small></div>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d', { alpha: false });
+let W, H, dpr, cx, cy;
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx = W / 2; cy = H / 2;
+  // make the flow responsive to viewport: tie the swirl scale to the short side
+  // so a phone sees the same number of swirls as a desktop (not a fraction of
+  // one), and scale speed so a mote still crosses in roughly constant time.
+  const ref = Math.min(W, H);
+  S = 1.52 / ref;
+  SPEED = 140 * (ref / 800) ** 2;
+  ctx.fillStyle = '#0a0e1b';
+  ctx.fillRect(0, 0, W, H);   // solid ground on (re)size so trails start clean
+}
+window.addEventListener('resize', resize);
+
+// --- the flow field: curl of a slowly-morphing scalar potential -------------
+// curl (perpendicular gradient) is divergence-free, so motes swirl like a fluid
+// instead of piling into sources. A gentle global rotation about centre wheels
+// the whole field like stars around a pole.
+let S;                       // spatial frequency of the potential — set responsively in resize()
+function potential(x, y, t) {
+  return (
+    Math.sin(x * S * 1.00 + t * 0.090) * 1.00 +
+    Math.sin(x * S * 0.55 - y * S * 0.85 + t * 0.122) * 0.85 +
+    Math.cos(y * S * 1.10 + t * 0.068) * 0.92 +
+    Math.sin((x + y) * S * 0.48 + t * 0.045) * 0.70
+  );
+}
+const EPS = 1.2, ROT = 0.00034;
+let SPEED;                   // px/frame factor — set in resize() so crossing-time is viewport-independent
+function flow(x, y, t, out) {
+  const dPdx = (potential(x + EPS, y, t) - potential(x - EPS, y, t)) / (2 * EPS);
+  const dPdy = (potential(x, y + EPS, t) - potential(x, y - EPS, t)) / (2 * EPS);
+  let vx = dPdy * SPEED, vy = -dPdx * SPEED;   // curl
+  const rx = -(y - cy), ry = (x - cx);          // tangential, about centre
+  vx += rx * ROT; vy += ry * ROT;
+  out[0] = vx; out[1] = vy;
+}
+
+// --- motes ------------------------------------------------------------------
+const TINTS = [
+  '236,224,194', '236,224,194', '236,224,194', '236,224,194',  // warm star-white
+  '241,200,148',                                                // amber
+  '205,221,242',                                               // cool blue
+];
+let motes = [];
+function spawn(m, seed) {
+  m.x = Math.random() * W; m.y = Math.random() * H;
+  m.life = 0; m.max = 230 + Math.random() * 620;
+  m.tint = TINTS[(Math.random() * TINTS.length) | 0];
+  m.r = 0.7 + Math.random() * 0.9;
+  m.bright = Math.random() < 0.035;             // the rare lantern
+  if (m.bright) { m.r = 1.5 + Math.random() * 1.2; m.tint = Math.random() < 0.5 ? '244,210,150' : '247,238,214'; }
+}
+function build() {
+  const n = Math.round(Math.min(2600, (W * H) / 850));
+  motes = new Array(n);
+  for (let i = 0; i < motes.length; i++) { motes[i] = {}; spawn(motes[i]); }
+}
+
+const v = [0, 0];
+let t = 0;
+function frame() {
+  t += 1;
+  // fade the previous frame toward night -> soft trails
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = 'rgba(10,14,27,0.030)';
+  ctx.fillRect(0, 0, W, H);
+
+  // draw motes additively so overlaps glow
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < motes.length; i++) {
+    const m = motes[i];
+    flow(m.x, m.y, t, v);
+    m.x += v[0]; m.y += v[1];
+    m.life++;
+    if (m.life > m.max || m.x < -20 || m.x > W + 20 || m.y < -20 || m.y > H + 20) { spawn(m); continue; }
+    // fade in and out over life so motes arrive and leave gently
+    const k = m.life / m.max;
+    const env = Math.sin(Math.PI * k);          // 0 -> 1 -> 0
+    const a = (m.bright ? 0.60 : 0.34) * env;
+    ctx.fillStyle = 'rgba(' + m.tint + ',' + a.toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, m.r, 0, 6.2832);
+    ctx.fill();
+    if (m.bright) {                              // a soft halo on the lanterns
+      ctx.fillStyle = 'rgba(' + m.tint + ',' + (0.10 * env).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 3.4, 0, 6.2832); ctx.fill();
+    }
+  }
+
+  // the chart's frame: a double neatline, redrawn crisp over the field
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.strokeStyle = 'rgba(236,224,194,0.22)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(18.5, 18.5, W - 37, H - 37);
+  ctx.strokeStyle = 'rgba(236,224,194,0.12)';
+  ctx.strokeRect(12.5, 12.5, W - 25, H - 25);
+
+  requestAnimationFrame(frame);
+}
+
+resize(); build();
+window.addEventListener('resize', build);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
