@@ -1,0 +1,11 @@
+# Published artifacts that are GENERATED from a source living outside this
+# repo, and the source each one derives from. Gate 4 asserts every artifact
+# here is newer than its source; a stale build is otherwise invisible to
+# every other leg of this gate (specimen 22).
+#
+# Format: <artifact path, repo-relative><TAB><absolute source path>
+# Lines starting with # and blank lines are ignored.
+# An artifact listed here that does not exist is a FAIL, not a skip —
+# otherwise deleting the artifact would silently retire its check.
+essays/two-kinds-of-rigor/index.html	/Users/treygoff/Code/claude-space/instrument-lies/two-kinds-of-rigor-braid.md
+essays/instrument-lies/index.html	/Users/treygoff/Code/claude-space/instrument-lies/CATALOG.md

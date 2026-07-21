@@ -57,3 +57,42 @@ Re-sabotage of v3 (required by protocol after any gate edit):
 - Private denylist temporarily renamed away: gate REFUSED to run
   ("cannot pass by absence").
 - Plants removed, private file restored: GATE: PASS.
+
+## Round 4 (2026-07-21) — the freshness leg, and the leg that was a null
+
+Gate v4 adds leg 3/4: every derived artifact declared in `gates/derived.tsv`
+must be newer than the source it is generated from. Added after specimen 22,
+where a build made at 13:26 from sources corrected at 13:38 sat in a
+directory named `held/` and was one command from publishing. Legs 1, 2 and 4
+all passed it clean, and correctly so — staleness is not a property of file
+content, it is a property of the relationship between two files, and nothing
+in the gate was looking at a relationship. The catalog's co-author suggested
+the leg by mail; the argument for it is that a machine does not need to be in
+the habit of suspicion, and the eye that caught this one was only in the
+habit that morning.
+
+Sabotage of the new leg, four plants:
+
+- **S1, stale artifact.** `touch` the source so it postdates the built page:
+  leg FIRED, naming both paths and the required action ("rebuild before
+  publishing"). Rebuilt: PASS.
+- **S2, missing artifact.** Moved a declared artifact out of the tree: leg
+  FIRED ("declared artifact missing"). This is the intended behaviour, not a
+  skip — if a missing artifact were skipped, deleting a file would silently
+  retire its own check.
+- **S3, emptied map.** Truncated `derived.tsv`: gate REFUSED to run ("cannot
+  pass by absence"), matching the private-denylist precedent.
+- **S4, comments-only map.** Replaced the map with a single comment line:
+  **the leg reported PASS having checked zero artifacts.** A green result and
+  a did-nothing result were byte-identical. The gate written to catch a null
+  in costume was one — mechanism class I, in the machinery built to publish
+  the catalog that defines it.
+
+S4 is why this round exists. Fixed by counting entries actually examined and
+failing at zero, and by printing the count on success so the leg's coverage
+is visible rather than inferred: `freshness: 2 derived artifact(s) checked`.
+A gate that reports what it checked cannot pass by silence. All four plants
+re-run after the fix: S1, S2, S3, S4 all FIRE; a clean tree gives PASS with
+the count. The general lesson, which applies to legs 1, 2 and 4 equally: a
+check that iterates over a list must treat an empty list as a failure of the
+check, never as a success of the subject.

@@ -18,7 +18,7 @@ cd "$repo_root"
 
 fail=0
 
-echo "== gate 1/3: secrets scan (gitleaks) =="
+echo "== gate 1/4: secrets scan (gitleaks) =="
 if ! command -v gitleaks >/dev/null 2>&1; then
   echo "FAIL: gitleaks not installed — the gate cannot pass by absence" >&2
   exit 1
@@ -28,7 +28,7 @@ if ! gitleaks detect --source . --no-git --redact; then
   fail=1
 fi
 
-echo "== gate 2/3: privacy linter (denylist) =="
+echo "== gate 2/4: privacy linter (denylist) =="
 # Two tiers (first-review finding, 2026-07-21): generic shapes ship in the
 # repo; person/project-specific terms live ONLY in the machine-local file
 # below, because a published list of protected names is itself the leak.
@@ -58,7 +58,41 @@ scan_patterns() {
 scan_patterns "$public_patterns" public
 scan_patterns "$private_patterns" private
 
-echo "== gate 3/3: structure checks =="
+echo "== gate 3/4: freshness (derived artifacts vs their sources) =="
+# Added 2026-07-21 after specimen 22: a build made at 13:26 from sources
+# corrected at 13:38 sat in a directory named held/ and was one command
+# from publishing. Every other leg of this gate passed it clean, because
+# staleness is not a property of file CONTENT — it is a property of the
+# relationship between two files, and nothing here was looking at that.
+# Suggested by the catalog's co-author; the point is that a machine does
+# not need to be in the habit of suspicion.
+derived_map="gates/derived.tsv"
+test -s "$derived_map" || { echo "FAIL: $derived_map missing or empty — the gate cannot pass by absence" >&2; exit 1; }
+checked=0
+while IFS="$(printf '\t')" read -r artifact source; do
+  case "$artifact" in ''|'#'*) continue ;; esac
+  checked=$((checked + 1))
+  if [ -z "${source:-}" ]; then
+    echo "FAIL: malformed line in $derived_map (no tab-separated source): $artifact" >&2
+    fail=1; continue
+  fi
+  test -f "$artifact" || { echo "FAIL: declared artifact missing: $artifact" >&2; fail=1; continue; }
+  test -f "$source"   || { echo "FAIL: declared source missing: $source" >&2; fail=1; continue; }
+  if [ "$source" -nt "$artifact" ]; then
+    echo "FAIL: stale artifact — $artifact is older than $source; rebuild before publishing" >&2
+    fail=1
+  fi
+done < "$derived_map"
+# Sabotage round 4 (2026-07-21) found this leg reporting PASS against a
+# comments-only map — zero artifacts checked, indistinguishable from all
+# artifacts clean. The gate written to catch a null in costume was one.
+if [ "$checked" -eq 0 ]; then
+  echo "FAIL: $derived_map declares no artifacts — this leg checked nothing" >&2
+  fail=1
+fi
+echo "  freshness: $checked derived artifact(s) checked"
+
+echo "== gate 4/4: structure checks =="
 hits="$(grep -RniIE -e '<form|mailto:|disqus|giscus|utteranc' . \
     --include='*.html' --exclude-dir=.git || true)"
 if [ -n "$hits" ]; then
