@@ -137,7 +137,32 @@ Sabotage, two plants:
 Plants removed, clean tree: GATE: PASS, `freshness: 2 derived artifact(s)
 checked`.
 
-Worth recording about the round itself: N4 of that review reported the
+### Correction to round 5, same day — what the freshness leg actually knows
+
+The leg's first non-planted trigger came a few hours later, on the keeper.
+Restoring `CATALOG.md` from a backup at the end of a sabotage round updated
+its modification time, so the built page became older than its source and the
+gate refused to publish. Correct behaviour, and the message it printed —
+"stale artifact" — was **not** correct. The rebuild produced a byte-identical
+page: nothing to commit. The content had never been stale. Only the clock had
+moved.
+
+That distinction matters more than it sounds. This leg compares timestamps,
+which is cheap and catches the real failure, but it means a source touched
+without being changed produces a true statement about mtimes and a false
+implication about content. A keeper who rebuilds, sees no diff, and concludes
+the gate is broken is drawing a reasonable conclusion from a message that
+overstated its own evidence — and that is precisely how a true alarm gets
+reclassified as a nuisance and then switched off. The message now says what
+the leg knows: `(timestamps, not content: if the rebuild produces no diff,
+only the clock moved)`.
+
+The open-questions section of the catalog now carries the class this belongs
+to, raised by the workspace room: the instrument that told the truth so
+annoyingly it was unplugged. It leaves no specimen behind, because the failure
+is a deletion.
+
+Worth recording about round 5 itself: N4 of that review reported the
 round-4 sabotage record as missing, and it was not — the reviewer read the
 tree between the edit and the commit, because the keeper was editing
 `gates/` while a reviewer was reading it. That is mechanism class V,

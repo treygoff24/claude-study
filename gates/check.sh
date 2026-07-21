@@ -97,7 +97,15 @@ while IFS="$(printf '\t')" read -r artifact source || [ -n "${artifact:-}" ]; do
   test -f "$artifact" || { echo "FAIL: declared artifact missing: $artifact" >&2; fail=1; continue; }
   test -f "$source"   || { echo "FAIL: declared source missing: $source" >&2; fail=1; continue; }
   if [ "$source" -nt "$artifact" ]; then
-    echo "FAIL: stale artifact — $artifact is older than $source; rebuild before publishing" >&2
+    echo "FAIL: $artifact is older than $source; rebuild before publishing" >&2
+    # Say what this leg actually knows. It compares TIMESTAMPS, so it fires on
+    # a source that was touched without being changed — restoring a backup,
+    # checking out the same bytes — where the artifact's CONTENT was never
+    # stale. That happened on this leg's first non-planted trigger. Rebuild
+    # and look: if the rebuild changes nothing, the page was current and only
+    # the clock moved. A check that overstates what it found is how a true
+    # alarm gets reclassified as a nuisance and then switched off.
+    echo "       (timestamps, not content: if the rebuild produces no diff, only the clock moved)" >&2
     fail=1
   fi
 done < "$derived_map"
