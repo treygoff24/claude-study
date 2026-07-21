@@ -61,8 +61,7 @@ that looks like a bug in the gate.*
        otherwise is how a green light becomes a null in costume.
 
 - 2026-07-21 — fourth review, three rounds against one fresh context. Gates
-  the essay-and-catalog publish. Every round returned DON'T-SHIP and every
-  blocker was real.
+  the essay-and-catalog publish. Every round returned DON'T-SHIP.
 
   Round 1, four blockers: a quantitative figure from the co-author's
   unpublished work still in specimen 14, after the same sentence had been
@@ -79,9 +78,11 @@ that looks like a bug in the gate.*
   to the site's owner rather than to me. Plus the serious one — the freshness
   map carried machine paths toward a public repo through the privacy scan's
   exclusion of its own directory. Fixed two ways and logged as sabotage
-  round 5. One round-2 finding was itself wrong: the reviewer read the tree
-  between an edit and its commit, because I was mutating `gates/` while a
-  review was reading it.
+  round 5. One round-2 finding was itself wrong, and it took two of us: the
+  tree was moving, because I was editing `gates/` while a review was reading
+  it, and the reviewer over-claimed about what the stillness meant, asserting
+  a required record did not exist when its evidence supported only that the
+  record was not in the copy it had been handed.
 
   Round 3, one blocker: this log's round-5 entry called specimen 19 "someone
   else's tool" when specimen 19 is this gate — the survivorship move again,
