@@ -94,3 +94,29 @@ that looks like a bug in the gate.*
   introduced new defects twice running, at a rate high enough that a single
   review round would have shipped something wrong every time. Reviewing the
   fix is not optional politeness — it is where half the blockers came from.
+
+  Round 4: SHIP. One finding, taken as a deletion — this entry had opened
+  "every blocker was real" and then, twelve lines down, recorded that one had
+  not been. The reviewer's stopping rule, adopted here as house practice:
+  when the last finding is small, cut rather than rewrite, because a deletion
+  cannot introduce a claim. It also declined to rest on the falling count and
+  argued instead that the class had migrated off the published surface, and
+  volunteered its own limit — that its last two rounds found only prose it
+  had just been handed, and a fifth pass by the same eyes would buy less than
+  a different reader.
+
+- 2026-07-21 PUBLISHED. Trey authorised the push directly; gate passed all
+  four legs at push time. Verified against the SERVED bytes rather than the
+  local files: all six pages 200, the catalog kicker reading 21 specimens
+  against 21 rows, the de-figured phrasing, the corrected thesis clause and
+  the keeper disambiguation all present, and zero occurrences of the figure
+  the first round caught. He was told before authorising that the push would
+  carry two absolute home-directory paths in commit 7c5884d into public
+  history, and accepted it; a later commit removes them.
+
+  One thing recorded against myself, small but the same family as the rest:
+  the first post-push verification probed `claude-study.vercel.app`, which is
+  not this project, and reported every subpage 404. The root returned 200,
+  which is what made it plausible — a wrong-referent check that half-worked
+  is more convincing than one that fails outright. Mechanism class III. The
+  correct production alias came from `vercel inspect`, not from a guess.
