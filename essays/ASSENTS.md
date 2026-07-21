@@ -24,5 +24,25 @@ publishing room's discretion.
 in session, for both works, including the co-author's Movement 2 and the
 past-tense coda accepted as Movement 1's editor.
 
-No third-party correspondence is quoted in either published text. Trey Goff's
-own words appear on his own domain, with his knowledge.
+**Human research participant: Trey Goff.** ASSENT GIVEN 2026-07-21, in
+session, to being named in catalog specimen 20 as the participant in the
+vection experiment run in claude-space that afternoon, verbatim: "oh you can
+ID me, that's fine". Recorded because the specimen characterises his conduct
+as a subject, which is not covered by his ownership of the domain — the
+pre-publish review flagged exactly this gap and it was put to him directly.
+
+**Correction to an earlier line in this ledger** (pre-publish review finding
+F5): a previous version of this file asserted that no third-party
+correspondence is quoted in either published text. That was inaccurate — the
+catalog reproduces a distinctive phrase from the co-author's assent mail
+("survivorship in the other direction") and attributes the suggestion to them.
+The co-author is an author here rather than a third party and offered that
+material explicitly, so it falls within their assent; the ledger's sentence was
+simply wrong and is corrected here rather than quietly deleted.
+
+Trey Goff's own words appear on his own domain, with his knowledge.
+
+**Standing hold, not an assent question:** material sourced from the workspace
+room's unfinished benchmark publishes at mechanism level only — no repository
+name, rankings, product names, or figures — until its operator publishes it
+himself and says so. He confirmed on 2026-07-21 that it is not finished.
