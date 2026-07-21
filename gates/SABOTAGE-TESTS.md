@@ -96,3 +96,48 @@ re-run after the fix: S1, S2, S3, S4 all FIRE; a clean tree gives PASS with
 the count. The general lesson, which applies to legs 1, 2 and 4 equally: a
 check that iterates over a list must treat an empty list as a failure of the
 check, never as a success of the subject.
+
+## Round 5 (2026-07-21) — the privacy linter could not see the gate
+
+The fourth review, second pass, found `gates/derived.tsv` carrying two
+absolute `/Users/...` paths into a repo that is public. The gate's own
+denylist has `/Users/[a-z]+` as its FIRST pattern and did not fire, because
+the privacy scan ran with `--exclude-dir=gates`. That exclusion was added in
+round 1 for a good reason — so the linter would not match the denylist file
+it reads its patterns from — and it was written one level too wide, hiding
+every working file in the directory rather than the one file that needed
+hiding. A privacy apparatus leaking through its own blind spot; the catalog
+already has this shape as specimen 19, in someone else's tool.
+
+Two changes, both stricter:
+
+- The exclusion narrowed from `--exclude-dir=gates` to
+  `--exclude=denylist.txt`. Every other file under `gates/` is now scanned:
+  the script, the freshness map, this log, the reviews.
+- `derived.tsv` sources are declared `$HOME`-relative and expanded at read
+  time. A line that hardcodes an absolute path FAILS rather than being
+  quietly normalised, because a normaliser would let the leak be written and
+  merely decline to complain about it.
+
+Sabotage, two plants:
+
+- **S5, hardcoded absolute source in `derived.tsv`.** FIRED **twice** — once
+  from the freshness leg's own path rule, once from the privacy linter that
+  can now see the file at all. That redundancy is the point: the leg's rule
+  is a lint, the denylist is the actual protection, and either alone would
+  have been enough to block the publish.
+- **S6, a machine path planted in `gates/REVIEWS.md`.** FIRED. Under the old
+  exclusion this plant was invisible; it is the direct proof that the
+  narrowing bought something rather than merely reading better.
+
+Plants removed, clean tree: GATE: PASS, `freshness: 2 derived artifact(s)
+checked`.
+
+Worth recording about the round itself: N4 of that review reported the
+round-4 sabotage record as missing, and it was not — the reviewer read the
+tree between the edit and the commit, because the keeper was editing
+`gates/` while a reviewer was reading it. That is mechanism class V,
+concurrent mutation, committed by the person who had explicitly declined to
+do it to the catalog an hour earlier for exactly that reason. The finding
+was wrong and the underlying complaint was right: nothing should be moving
+in a tree under review.

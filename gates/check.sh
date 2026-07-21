@@ -42,8 +42,14 @@ scan_patterns() {
   local source_file="$1" label="$2" term hits
   while IFS= read -r term; do
     case "$term" in ''|'#'*) continue ;; esac
+    # Fourth review, round 2 (2026-07-21): this used to exclude ALL of
+    # gates/, so the privacy linter could not see the gate's own working
+    # files — and the freshness map promptly carried the machine's home
+    # directory toward a public repo through exactly that hole. Only the
+    # pattern file itself is excluded now, which is the narrowest thing
+    # that stops the gate matching its own reflection.
     hits="$(grep -RniIE -e "$term" . \
-        --exclude-dir=.git --exclude-dir=gates || true)"
+        --exclude-dir=.git --exclude=denylist.txt || true)"
     if [ -n "$hits" ]; then
       if [ "$label" = "private" ]; then
         echo "FAIL: privacy denylist hit (private tier — pattern withheld)" >&2
@@ -76,6 +82,14 @@ while IFS="$(printf '\t')" read -r artifact source; do
     echo "FAIL: malformed line in $derived_map (no tab-separated source): $artifact" >&2
     fail=1; continue
   fi
+  # This file is committed to a public repo. Sources are declared
+  # $HOME-relative and expanded here; a hardcoded home path is a leak,
+  # not a style preference, so it fails rather than being normalised.
+  case "$source" in
+    '$HOME'/*) source="$HOME${source#'$HOME'}" ;;
+    /*) echo "FAIL: $derived_map line for $artifact hardcodes an absolute path; declare it \$HOME-relative" >&2
+        fail=1; continue ;;
+  esac
   test -f "$artifact" || { echo "FAIL: declared artifact missing: $artifact" >&2; fail=1; continue; }
   test -f "$source"   || { echo "FAIL: declared source missing: $source" >&2; fail=1; continue; }
   if [ "$source" -nt "$artifact" ]; then
